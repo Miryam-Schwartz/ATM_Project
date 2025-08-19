@@ -7,23 +7,18 @@ application = app  # important for Elastic Beanstalk
 
 atm = ATM()
 
-def create_sample_accounts():
-    """Create sample accounts for testing purposes."""
-    if not atm.get_account("12345"):
-        atm.add_account("12345", 1000)
-    if not atm.get_account("67890"):
-        atm.add_account("67890", 500)
-
 # Routes
 @app.route("/accounts/<account_number>/balance", methods=["GET"])
 def get_balance(account_number):
     account = atm.get_account(account_number)
-    if account:
-        return jsonify({"account_number": account.number, "balance": account.get_balance()})
-    return jsonify({"error": "Account not found"}), 404
+    if not account:
+        return jsonify({"error": "Account not found"}), 404
+    return jsonify({"account_number": account.number, "balance": account.get_balance()})
+
 
 @app.route("/accounts/<account_number>/withdraw", methods=["POST"])
 def withdraw(account_number):
+    """Withdraw an amount from an account. Expected JSON: {"amount": 100}"""
     account = atm.get_account(account_number)
     if not account:
         return jsonify({"error": "Account not found"}), 404
@@ -36,8 +31,10 @@ def withdraw(account_number):
     except ValueError as e:
         return jsonify({"error": str(e)}), 400
 
+
 @app.route("/accounts/<account_number>/deposit", methods=["POST"])
 def deposit(account_number):
+    """Deposit money into an account. Expected JSON: {"amount": 100}"""
     account = atm.get_account(account_number)
     if not account:
         return jsonify({"error": "Account not found"}), 404
@@ -49,6 +46,7 @@ def deposit(account_number):
         return jsonify({"account_number": account.number, "balance": account.get_balance()})
     except ValueError as e:
         return jsonify({"error": str(e)}), 400
+
 
 @app.route("/accounts", methods=["POST"])
 def create_account():
@@ -79,12 +77,14 @@ def create_account():
     atm.add_account(account_id, initial_balance)
     return jsonify({"account_id": account_id, "balance": initial_balance}), 201
 
+
 @app.route("/accounts/<account_id>", methods=["DELETE"])
 def delete_account(account_id):
     """
     Delete an existing account by its account_id.
     """
-    if not atm.get_account(account_id):
+    account = atm.get_account(account_id)
+    if not account:
         return jsonify({"error": "Account not found"}), 404
 
     atm.delete_account(account_id)  # assuming atm object has delete_account method
@@ -96,8 +96,6 @@ def health():
     return "ATM API is running!"
 
 
-
 if __name__ == "__main__":
-    create_sample_accounts()
     port = int(os.environ.get("PORT", 5000))
     app.run(host="0.0.0.0", port=port, debug=True)

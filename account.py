@@ -1,4 +1,6 @@
 class Account:
+    """A class representing a bank account with basic operations
+    like deposit, withdraw, and balance inquiry."""
     def __init__(self, number: str, balance:float =0.0):
         self.number = number
         self.balance = balance

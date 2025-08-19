@@ -80,3 +80,66 @@ def test_deposit_nonexistent_account(client):
 def test_deposit_zero_amount(client):
     resp = client.post("/accounts/11111/deposit", json={"amount": 0})
     assert resp.status_code == 400 or resp.status_code == 200  # depends on ATM.deposit implementation
+
+# -------------------------
+# Account creation tests
+# -------------------------
+def test_create_account_success(client):
+    # Create a new account
+    resp = client.post("/accounts", json={"account_id": "33333", "balance": 400})
+    assert resp.status_code == 201
+    assert resp.json["account_id"] == "33333"
+    assert resp.json["balance"] == 400
+    # Cleanup
+    client.delete("/accounts/33333")
+
+
+def test_create_account_existing_id(client):
+    # Try to create an account that already exists
+    resp = client.post("/accounts", json={"account_id": "11111", "balance": 100})
+    assert resp.status_code == 400
+    assert "error" in resp.json
+
+
+def test_create_account_missing_account_id(client):
+    # Missing account_id in request
+    resp = client.post("/accounts", json={"balance": 100})
+    assert resp.status_code == 400
+    assert "error" in resp.json
+
+
+def test_create_account_negative_balance(client):
+    # Initial balance is negative
+    resp = client.post("/accounts", json={"account_id": "44444", "balance": -50})
+    assert resp.status_code == 400
+    assert "error" in resp.json
+
+
+def test_create_account_invalid_balance(client):
+    # Initial balance is not a number
+    resp = client.post("/accounts", json={"account_id": "55555", "balance": "abc"})
+    assert resp.status_code == 400
+    assert "error" in resp.json
+
+
+# -------------------------
+# Account deletion tests
+# -------------------------
+def test_delete_account_success(client):
+    # First, create account to delete
+    client.post("/accounts", json={"account_id": "66666", "balance": 100})
+    # Delete the account
+    resp = client.delete("/accounts/66666")
+    assert resp.status_code == 200
+    assert "message" in resp.json
+    # Verify account no longer exists
+    resp_check = client.get("/accounts/66666/balance")
+    assert resp_check.status_code == 404
+
+
+def test_delete_account_nonexistent(client):
+    # Try to delete an account that doesn't exist
+    resp = client.delete("/accounts/99999")
+    assert resp.status_code == 404
+    assert "error" in resp.json
+

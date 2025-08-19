@@ -1,6 +1,7 @@
 from account import Account
 
 class ATM:
+    """A class representing an ATM that manages multiple accounts."""
     def __init__(self):
         self.accounts = {}
 
