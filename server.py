@@ -54,14 +54,14 @@ def deposit(account_number):
 def create_account():
     """
     Create a new account with a starting balance.
-    Expected JSON: {"account_id": "99999", "initial_balance": 1000}
+    Expected JSON: {"account_id": "99999", "balance": 1000}
     """
     data = request.get_json()
     if not data:
         return jsonify({"error": "No data provided"}), 400
 
     account_id = data.get("account_id")
-    initial_balance = data.get("initial_balance", 0)
+    initial_balance = data.get("balance", 0)
 
     if not account_id:
         return jsonify({"error": "account_id is required"}), 400
