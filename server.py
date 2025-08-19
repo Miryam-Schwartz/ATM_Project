@@ -14,6 +14,8 @@ def create_sample_accounts():
     if not atm.get_account("67890"):
         atm.add_account("67890", 500)
 
+create_sample_accounts()
+
 # Routes
 @app.route("/accounts/<account_number>/balance", methods=["GET"])
 def get_balance(account_number):
