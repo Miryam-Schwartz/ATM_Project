@@ -13,3 +13,8 @@ class ATM:
         if account_number not in self.accounts:
             return None
         return self.accounts.get(account_number)
+
+    def delete_account(self, account_id):
+        if account_id not in self.accounts:
+            raise ValueError("Account not found")
+        del self.accounts[account_id]
